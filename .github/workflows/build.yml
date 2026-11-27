@@ -33,6 +33,10 @@ jobs:
         run: npx cap add android
         working-directory: src/CashierApp
 
+      - name: Raise minSdk (needed by barcode scanner)
+        run: sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/' android/variables.gradle
+        working-directory: src/CashierApp
+
       - name: Apply app icon
         run: bash scripts/apply-icon.sh
         working-directory: src/CashierApp
