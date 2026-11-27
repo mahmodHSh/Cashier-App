@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,7 +41,6 @@ jobs:
         run: npx cap sync android
         working-directory: src/CashierApp
 
-      # مفتاح توقيع ثابت: بيخلي كل APK يتثبّت كتحديث فوق القديم من غير ما تتمسح البيانات
       - name: Use fixed signing key
         run: |
           mkdir -p ~/.android
@@ -50,8 +52,12 @@ jobs:
           ./gradlew assembleDebug --no-daemon
         working-directory: src/CashierApp/android
 
-      - uses: actions/upload-artifact@v4
+      - name: Rename APK
+        run: cp src/CashierApp/android/app/build/outputs/apk/debug/app-debug.apk cashier-${{ github.run_number }}.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
         with:
-          name: CashierApp-apk
-          path: src/CashierApp/android/app/build/outputs/apk/debug/app-debug.apk
-          
+          tag_name: build-${{ github.run_number }}
+          name: متجري - build ${{ github.run_number }}
+          files: cashier-${{ github.run_number }}.apk
